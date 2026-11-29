@@ -5,7 +5,10 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, min_ios_version_supported
+platform :ios, '15.1'
+# The app synthesizes tones only and does not need RNAudioAPI's Opus/Vorbis archives.
+ENV['DISABLE_AUDIOAPI_STATIC_EXTERNAL_LIBS'] ||= '1'
+
 prepare_react_native_project!
 
 linkage = ENV['USE_FRAMEWORKS']
@@ -19,7 +22,6 @@ target 'retroGameMobile' do
 
   use_react_native!(
     :path => config[:reactNativePath],
-    # An absolute path to your application root.
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
 
@@ -28,7 +30,21 @@ target 'retroGameMobile' do
       installer,
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
-      # :ccache_enabled => true
     )
+
+    # Enforce 15.1 across Pods root project and all generated projects/targets
+    ([installer.pods_project] + installer.generated_projects).each do |project|
+      project.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        config.build_settings.delete('IPHONEOS_DEPLOYMENT_TARGET[sdk=iphonesimulator*]')
+      end
+
+      project.targets.each do |target|
+        target.build_configurations.each do |config|
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+          config.build_settings.delete('IPHONEOS_DEPLOYMENT_TARGET[sdk=iphonesimulator*]')
+        end
+      end
+    end
   end
 end
