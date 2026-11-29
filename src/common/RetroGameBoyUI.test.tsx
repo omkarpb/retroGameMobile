@@ -186,11 +186,11 @@ describe('RetroGameBoyUI', () => {
     expect(props.toggleFidgetMode).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the GAME label while fidget mode is enabled', async () => {
+  it('keeps the FIDGET label while fidget mode is enabled', async () => {
     const { getByText } = await renderUI(
       <RetroGameBoyUI {...defaultProps()} isFidgetEnabled={true} />,
     );
 
-    expect(getByText('GAME')).toBeTruthy();
+    expect(getByText('FIDGET')).toBeTruthy();
   });
 });
