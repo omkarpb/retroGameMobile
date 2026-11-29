@@ -58,6 +58,7 @@ export const RetroGameBoyUI = ({
 }: RetroGameUIProps) => {
   const [ledBlink, setLedBlink] = useState(true);
   const pillButtonScale = React.useRef(new Animated.Value(1)).current;
+  const fidgetButtonScale = React.useRef(new Animated.Value(1)).current;
 
   const [temporaryStatus, setTemporaryStatus] = useState<string | null>(null);
   const tempStatusTimeoutRef = React.useRef<ReturnType<
@@ -117,7 +118,11 @@ export const RetroGameBoyUI = ({
       toValue: isGameOver ? 1.3 : 1,
       useNativeDriver: true,
     }).start();
-  }, [isGameOver, pillButtonScale]);
+    Animated.spring(fidgetButtonScale, {
+      toValue: isFidgetEnabled ? 1.3 : 1,
+      useNativeDriver: true,
+    }).start();
+  }, [isGameOver, pillButtonScale, isFidgetEnabled, fidgetButtonScale]);
 
   return (
     <SafeAreaView style={styles.outerShell}>
@@ -264,11 +269,18 @@ export const RetroGameBoyUI = ({
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.7}
-            style={styles.pillButton}
+            style={[styles.pillButton,
+              isFidgetEnabled && styles.pillButtonHighlight,
+              {
+                transform: [
+                  { scale: fidgetButtonScale },
+                  { rotate: '-25deg' },
+                ],
+              }]}
             onPress={handleToggleFidgetMode}
           >
             <Text style={styles.pillButtonLabel}>
-              {isFidgetEnabled ? 'GAME' : 'FIDGET'}
+              FIDGET
             </Text>
           </TouchableOpacity>
         </View>
