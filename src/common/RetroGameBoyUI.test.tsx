@@ -32,6 +32,7 @@ const defaultProps = () => ({
   score: 0,
   highScore: 0,
   isPaused: false,
+  isGameOver: false,
   onTogglePause: jest.fn(),
   onMove: jest.fn(),
   statusText: 'PLAYING',
