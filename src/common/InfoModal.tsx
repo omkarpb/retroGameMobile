@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   },
   reviewButton: {
     marginBottom: 12,
+    marginTop: 8,
   },
   closeButtonLabel: {
     fontSize: 12,

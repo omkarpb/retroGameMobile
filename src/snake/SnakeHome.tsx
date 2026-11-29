@@ -44,13 +44,13 @@ export const SnakeHome = () => {
     setBuffer(new Uint8Array(engine.grid));
     setIsPlaying(true);
   }, [isFidgetEnabled, engine]);
+
   const { highScore } = useHighScore(engine);
   useEngineSoundEffects(engine, isMuted);
   useEngineHapticEffects(engine, hapticsEnabled);
   useAppStateSnapshot(engine);
-  useEffect(() => {
-    // engine.start();
 
+  useEffect(() => {
     const unsubscribe = engine.subscribe(event => {
       if (event.type === 'TICK_ADVANCED' || event.type === 'STATE_CHANGED') {
         setBuffer(new Uint8Array(engine.grid));
@@ -63,12 +63,8 @@ export const SnakeHome = () => {
     });
     engine.start();
     setIsPlaying(true);
-    // const interval = setInterval(() => {
-    //   engine.tick();
-    // }, 1000);
 
     return () => {
-      // clearInterval(interval);
       unsubscribe();
     };
   }, [engine, isFidgetEnabled]);
@@ -122,6 +118,7 @@ export const SnakeHome = () => {
           engine.getState() === GameState.PAUSED ||
           engine.getState() === GameState.GAME_OVER
         }
+        isGameOver={engine.getState() === GameState.GAME_OVER}
         onTogglePause={handleTogglePause}
         onMove={handleMove}
         statusText={engine.getStatusText()}

@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  Animated,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 import { Direction } from '../engine/types';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -20,6 +26,7 @@ interface RetroGameUIProps {
   score: number;
   highScore: number;
   isPaused: boolean;
+  isGameOver: boolean;
   onTogglePause: () => void;
   onMove: (dir: Direction) => void;
   statusText: string;
@@ -36,6 +43,7 @@ export const RetroGameBoyUI = ({
   score,
   highScore,
   isPaused,
+  isGameOver,
   onTogglePause,
   onMove,
   statusText = 'PLAYING',
@@ -49,6 +57,8 @@ export const RetroGameBoyUI = ({
   children,
 }: RetroGameUIProps) => {
   const [ledBlink, setLedBlink] = useState(true);
+  const pillButtonScale = React.useRef(new Animated.Value(1)).current;
+  const fidgetButtonScale = React.useRef(new Animated.Value(1)).current;
 
   const [temporaryStatus, setTemporaryStatus] = useState<string | null>(null);
   const tempStatusTimeoutRef = React.useRef<ReturnType<
@@ -102,6 +112,17 @@ export const RetroGameBoyUI = ({
 
     return () => clearInterval(interval);
   }, [isPaused]);
+
+  useEffect(() => {
+    Animated.spring(pillButtonScale, {
+      toValue: isGameOver ? 1.3 : 1,
+      useNativeDriver: true,
+    }).start();
+    Animated.spring(fidgetButtonScale, {
+      toValue: isFidgetEnabled ? 1.3 : 1,
+      useNativeDriver: true,
+    }).start();
+  }, [isGameOver, pillButtonScale, isFidgetEnabled, fidgetButtonScale]);
 
   return (
     <SafeAreaView style={styles.outerShell}>
@@ -202,9 +223,18 @@ export const RetroGameBoyUI = ({
 
         {/* Pause / System Buttons */}
         <View style={styles.pillButtonsContainer}>
-          <TouchableOpacity
+          <AnimatedTouchableOpacity
             activeOpacity={0.7}
-            style={styles.pillButton}
+            style={[
+              styles.pillButton,
+              isGameOver && styles.pillButtonHighlight,
+              {
+                transform: [
+                  { scale: pillButtonScale },
+                  { rotate: '-25deg' },
+                ],
+              },
+            ]}
             onPress={onTogglePause}
           >
             {isPaused ? (
@@ -212,7 +242,7 @@ export const RetroGameBoyUI = ({
             ) : (
               <Pause color="#c8c3b8" size={16} />
             )}
-          </TouchableOpacity>
+          </AnimatedTouchableOpacity>
           <TouchableOpacity
             testID="mute-button"
             activeOpacity={0.7}
@@ -239,11 +269,18 @@ export const RetroGameBoyUI = ({
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.7}
-            style={styles.pillButton}
+            style={[styles.pillButton,
+              isFidgetEnabled && styles.pillButtonHighlight,
+              {
+                transform: [
+                  { scale: fidgetButtonScale },
+                  { rotate: '-25deg' },
+                ],
+              }]}
             onPress={handleToggleFidgetMode}
           >
             <Text style={styles.pillButtonLabel}>
-              {isFidgetEnabled ? 'GAME' : 'FIDGET'}
+              FIDGET
             </Text>
           </TouchableOpacity>
         </View>
@@ -251,6 +288,9 @@ export const RetroGameBoyUI = ({
     </SafeAreaView>
   );
 };
+
+const AnimatedTouchableOpacity =
+  Animated.createAnimatedComponent(TouchableOpacity);
 
 const styles = StyleSheet.create({
   outerShell: {
@@ -447,6 +487,10 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     shadowOffset: { width: 0, height: 3 },
     elevation: 6,
+  },
+  pillButtonHighlight: {
+    borderWidth: 4,
+    borderColor: '#839e0c',
   },
   pillButtonLabel: {
     fontSize: 12,
