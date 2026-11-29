@@ -1,12 +1,31 @@
 import React from 'react';
-import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import {
+  Linking,
+  Modal,
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+} from 'react-native';
 
 interface InfoModalProps {
   visible: boolean;
   onClose: () => void;
 }
 
+const playStoreUrl =
+  'https://play.google.com/store/apps/details?id=com.retrogamemobile';
+const playStoreAppUrl = 'market://details?id=com.retrogamemobile';
+
 export const InfoModal = ({ visible, onClose }: InfoModalProps) => {
+  const handleReview = async () => {
+    try {
+      await Linking.openURL(playStoreAppUrl);
+    } catch {
+      await Linking.openURL(playStoreUrl);
+    }
+  };
+
   return (
     <Modal
       visible={visible}
@@ -29,6 +48,12 @@ export const InfoModal = ({ visible, onClose }: InfoModalProps) => {
           </Text>
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
             <Text style={styles.closeButtonLabel}>GOT IT</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.closeButton, styles.reviewButton]}
+            onPress={handleReview}
+          >
+            <Text style={styles.closeButtonLabel}>REVIEW APP</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -78,6 +103,9 @@ const styles = StyleSheet.create({
     borderColor: '#2a2a2f',
     borderBottomWidth: 3,
     borderRightWidth: 3,
+  },
+  reviewButton: {
+    marginBottom: 12,
   },
   closeButtonLabel: {
     fontSize: 12,
