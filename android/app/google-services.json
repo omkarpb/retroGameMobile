@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "189574912673",
+    "project_id": "pocket-brick",
+    "storage_bucket": "pocket-brick.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:189574912673:android:5427bd1a642b568597aee0",
+        "android_client_info": {
+          "package_name": "com.retrogamemobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKTmupOVHaAUUxE1pbCZ-sL68JycKXPL8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

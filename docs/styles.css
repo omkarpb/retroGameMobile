@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #23332d;
   background: #e9eee2;
   font-synthesis: none;
@@ -16,8 +16,12 @@ body {
   min-height: 100vh;
   margin: 0;
   padding: clamp(24px, 7vw, 80px) 20px;
-  background:
-    radial-gradient(circle at 12px 12px, rgb(41 71 54 / 5%) 2px, transparent 2.5px) 0 0 / 24px 24px,
+  background: radial-gradient(
+        circle at 12px 12px,
+        rgb(41 71 54 / 5%) 2px,
+        transparent 2.5px
+      )
+      0 0 / 24px 24px,
     #e9eee2;
 }
 

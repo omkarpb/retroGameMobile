@@ -32,9 +32,7 @@ describe('InfoModal', () => {
   });
 
   it('opens the app listing in the Play Store when review is pressed', async () => {
-    const openURL = jest
-      .spyOn(Linking, 'openURL')
-      .mockResolvedValue(undefined);
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const { getByText } = await render(
       <InfoModal visible={true} onClose={jest.fn()} />,
     );
