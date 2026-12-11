@@ -7,7 +7,7 @@ on:
         description: Android version code
         required: true
         type: number
-      
+
       version_name:
         description: User-facing version name
         required: true
@@ -104,7 +104,7 @@ jobs:
           ./gradlew bundleRelease \
             -PVERSION_CODE=${{ inputs.version_code }} \
             -PVERSION_NAME=${{ inputs.version_name }}
-      
+
       - name: Check disk space after Android build
         if: always()
         run: df -h

@@ -229,10 +229,7 @@ export const RetroGameBoyUI = ({
               styles.pillButton,
               isGameOver && styles.pillButtonHighlight,
               {
-                transform: [
-                  { scale: pillButtonScale },
-                  { rotate: '-25deg' },
-                ],
+                transform: [{ scale: pillButtonScale }, { rotate: '-25deg' }],
               },
             ]}
             onPress={onTogglePause}
@@ -269,19 +266,16 @@ export const RetroGameBoyUI = ({
           </TouchableOpacity>
           <TouchableOpacity
             activeOpacity={0.7}
-            style={[styles.pillButton,
+            style={[
+              styles.pillButton,
               isFidgetEnabled && styles.pillButtonHighlight,
               {
-                transform: [
-                  { scale: fidgetButtonScale },
-                  { rotate: '-25deg' },
-                ],
-              }]}
+                transform: [{ scale: fidgetButtonScale }, { rotate: '-25deg' }],
+              },
+            ]}
             onPress={handleToggleFidgetMode}
           >
-            <Text style={styles.pillButtonLabel}>
-              FIDGET
-            </Text>
+            <Text style={styles.pillButtonLabel}>FIDGET</Text>
           </TouchableOpacity>
         </View>
       </View>

@@ -9,9 +9,12 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "check": "npm run lint && npm run type-check && npm run test"
   },
   "dependencies": {
+    "@react-native-firebase/analytics": "^27.2.0",
+    "@react-native-firebase/app": "^27.2.0",
     "@react-native/new-app-screen": "0.87.1",
     "@shopify/react-native-skia": "^2.12.0",
     "lucide-react-native": "^1.47.0",

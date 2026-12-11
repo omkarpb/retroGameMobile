@@ -9,10 +9,12 @@ import {
   useSettings,
   useHighScore,
   useAppStateSnapshot,
+  useEngineAnalytics,
 } from '../common';
 import { Direction, GameState } from '../engine/types';
 import { useEngineSoundEffects } from './useEngineSoundEffects';
 import { useEngineHapticEffects } from './useEngineHapticEffects';
+import { Analytics } from '../common/analytics';
 
 export const SnakeHome = () => {
   const {
@@ -76,6 +78,11 @@ export const SnakeHome = () => {
     isPlaying,
   });
 
+  useEffect(() => {
+    // Analytics.trackScreen('GameArena');
+  }, []);
+  useEngineAnalytics(engine, isFidgetEnabled ? 'FIDGET' : 'GAME');
+
   const handleTogglePause = useCallback(() => {
     if (engine.getState() === GameState.PAUSED) {
       engine.start();
@@ -108,6 +115,11 @@ export const SnakeHome = () => {
     setIsInfoVisible(true);
   }, [engine, isPlaying]);
 
+  const handleToggleFidgetMode = useCallback(() => {
+    toggleFidgetMode();
+    Analytics.trackSettingChanged('fidget_mode', !isFidgetEnabled);
+  }, [isFidgetEnabled, toggleFidgetMode]);
+
   const handleCloseInfo = useCallback(() => setIsInfoVisible(false), []);
 
   return (
@@ -128,7 +140,7 @@ export const SnakeHome = () => {
         highScore={highScore}
         toggleHaptics={toggleHaptics}
         hapticsEnabled={hapticsEnabled}
-        toggleFidgetMode={toggleFidgetMode}
+        toggleFidgetMode={handleToggleFidgetMode}
         isFidgetEnabled={isFidgetEnabled}
       >
         <RetroScreen

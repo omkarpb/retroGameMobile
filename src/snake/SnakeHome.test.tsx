@@ -36,6 +36,12 @@ jest.mock('../engine/SnakeEngine', () => ({
   }),
 }));
 
+jest.mock('../common/analytics', () => ({
+  Analytics: {
+    trackSettingChanged: jest.fn(),
+  },
+}));
+
 jest.mock('../common', () => ({
   RetroGameBoyUI: jest.fn((props: any) => props.children ?? null),
   RetroScreen: jest.fn(() => null),
@@ -44,6 +50,7 @@ jest.mock('../common', () => ({
   useSettings: jest.fn(),
   useHighScore: jest.fn(),
   useAppStateSnapshot: jest.fn(),
+  useEngineAnalytics: jest.fn(),
 }));
 
 jest.mock('./useEngineSoundEffects', () => ({
@@ -67,6 +74,7 @@ import { SnakeEngine } from '../engine/SnakeEngine';
 import { useEngineSoundEffects } from './useEngineSoundEffects';
 import { useEngineHapticEffects } from './useEngineHapticEffects';
 import { SnakeHome } from './SnakeHome';
+import { Analytics } from '../common/analytics';
 
 const mockedRetroGameBoyUI = RetroGameBoyUI as unknown as jest.Mock;
 const mockedRetroScreen = RetroScreen as unknown as jest.Mock;
@@ -76,6 +84,7 @@ const mockedUseSettings = useSettings as unknown as jest.Mock;
 const mockedUseHighScore = useHighScore as unknown as jest.Mock;
 const mockedUseAppStateSnapshot = useAppStateSnapshot as unknown as jest.Mock;
 const mockedSnakeEngine = SnakeEngine as unknown as jest.Mock;
+const mockedTrackSettingChanged = Analytics.trackSettingChanged as jest.Mock;
 
 const lastCallProps = (mock: jest.Mock) =>
   mock.mock.calls[mock.mock.calls.length - 1][0];
@@ -141,7 +150,7 @@ describe('SnakeHome', () => {
     expect(props.highScore).toBe(42);
   });
 
-  it('forwards settings toggles to RetroGameBoyUI', async () => {
+  it('passes settings and toggle handlers to RetroGameBoyUI', async () => {
     const settings = {
       ...defaultSettings(),
       isMuted: true,
@@ -158,7 +167,36 @@ describe('SnakeHome', () => {
     expect(props.hapticsEnabled).toBe(false);
     expect(props.toggleHaptics).toBe(settings.toggleHaptics);
     expect(props.isFidgetEnabled).toBe(true);
-    expect(props.toggleFidgetMode).toBe(settings.toggleFidgetMode);
+    expect(props.toggleFidgetMode).toEqual(expect.any(Function));
+  });
+
+  it('tracks each fidget mode toggle with the new enabled state', async () => {
+    const settings = defaultSettings();
+    mockedUseSettings.mockReturnValue(settings);
+    await renderSnakeHome();
+
+    await act(() => {
+      lastCallProps(mockedRetroGameBoyUI).toggleFidgetMode();
+    });
+
+    expect(settings.toggleFidgetMode).toHaveBeenCalledTimes(1);
+    expect(mockedTrackSettingChanged).toHaveBeenCalledWith('fidget_mode', true);
+
+    mockedUseSettings.mockReturnValue({
+      ...settings,
+      isFidgetEnabled: true,
+    });
+    await rerenderView(<SnakeHome />);
+
+    await act(() => {
+      lastCallProps(mockedRetroGameBoyUI).toggleFidgetMode();
+    });
+
+    expect(settings.toggleFidgetMode).toHaveBeenCalledTimes(2);
+    expect(mockedTrackSettingChanged).toHaveBeenLastCalledWith(
+      'fidget_mode',
+      false,
+    );
   });
 
   it('resets and starts the engine whenever fidget mode changes', async () => {
