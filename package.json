@@ -9,7 +9,7 @@
     "format": "prettier --write .",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "test": "jest",
+    "test": "jest --coverage",
     "check": "npm run lint && npm run type-check && npm run test"
   },
   "dependencies": {
