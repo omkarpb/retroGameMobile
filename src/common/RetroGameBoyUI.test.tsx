@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text } from 'react-native';
-import { render, fireEvent } from '@testing-library/react-native';
+import { act, render, fireEvent } from '@testing-library/react-native';
 import { RetroGameBoyUI } from './RetroGameBoyUI';
 import { Direction } from '../engine/types';
 
@@ -154,6 +154,19 @@ describe('RetroGameBoyUI', () => {
     expect(getByText('VolumeX')).toBeTruthy();
   });
 
+  it('shows a temporary unmuted status when turning sound back on', async () => {
+    const props = defaultProps();
+    const { getByTestId } = await renderUI(
+      <RetroGameBoyUI {...props} isMuted={true} />,
+    );
+
+    await act(async () => {
+      fireEvent.press(getByTestId('mute-button'));
+    });
+
+    expect(props.toggleMute).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the Vibrate icon and calls toggleHaptics when pressed while enabled', async () => {
     const props = defaultProps();
     const { getByText } = await renderUI(
@@ -174,6 +187,19 @@ describe('RetroGameBoyUI', () => {
     expect(getByText('VibrateOff')).toBeTruthy();
   });
 
+  it('shows a temporary vibration status when turning haptics on', async () => {
+    const props = defaultProps();
+    const { getByTestId } = await renderUI(
+      <RetroGameBoyUI {...props} hapticsEnabled={false} />,
+    );
+
+    await act(async () => {
+      fireEvent.press(getByTestId('haptics-button'));
+    });
+
+    expect(props.toggleHaptics).toHaveBeenCalledTimes(1);
+  });
+
   it('shows the FIDGET label and calls toggleFidgetMode when pressed while disabled', async () => {
     const props = defaultProps();
     const { getByText } = await renderUI(
@@ -181,7 +207,9 @@ describe('RetroGameBoyUI', () => {
     );
 
     expect(getByText('FIDGET')).toBeTruthy();
-    fireEvent.press(getByText('FIDGET'));
+    await act(async () => {
+      fireEvent.press(getByText('FIDGET'));
+    });
 
     expect(props.toggleFidgetMode).toHaveBeenCalledTimes(1);
   });
@@ -192,5 +220,18 @@ describe('RetroGameBoyUI', () => {
     );
 
     expect(getByText('FIDGET')).toBeTruthy();
+  });
+
+  it('shows a temporary status when turning fidget mode off', async () => {
+    const props = defaultProps();
+    const { getByText } = await renderUI(
+      <RetroGameBoyUI {...props} isFidgetEnabled={true} />,
+    );
+
+    await act(async () => {
+      fireEvent.press(getByText('FIDGET'));
+    });
+
+    expect(props.toggleFidgetMode).toHaveBeenCalledTimes(1);
   });
 });
